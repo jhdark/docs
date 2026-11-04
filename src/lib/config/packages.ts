@@ -11,7 +11,7 @@ export const external = {
 	consulting: 'https://milanrother.com/#services'
 };
 
-export type PackageId = 'pathsim' | 'fastsim' | 'chem' | 'batt' | 'vehicle' | 'flight' | 'rf' | 'fmi';
+export type PackageId = 'pathsim' | 'fastsim' | 'chem' | 'batt' | 'vehicle' | 'flight' | 'rf' | 'fmi' | 'fusion';
 
 export interface Feature {
 	title: string;
@@ -391,11 +391,64 @@ sco.plot()`,
 			{ name: 'pathsim_fmi', description: 'FMU blocks (CoSimulationFMU, ModelExchangeFMU) and low-level FMUWrapper' }
 		],
 		pyodidePackages: []
+	},
+	fusion: {
+		id: 'fusion',
+		name: 'PathSim-Fusion',
+		shortName: 'fusion',
+		description: 'Fusion fuel cycle blocks: tritium extraction, sampling and detection, with balance-of-plant models to follow.',
+		logo: 'pathsim_fusion_logo.png',
+		docs: 'fusion',
+		api: 'fusion/api',
+		pypi: `${external.pypi}/pathsim-fusion`,
+		conda: null,
+		github: `${external.github}/pathsim-fusion`,
+		features: [
+			{ title: 'Tritium Extraction', description: 'Counter-current bubble-column gas-liquid contactor (GLC) on a 1-D boundary value problem' },
+			{ title: 'Tritium Sampling', description: 'Four-vial bubbler with catalytic conversion and scheduled vial replacement' },
+			{ title: 'Tritium Detection', description: 'Flow-through ionisation chamber with detection efficiency and threshold' },
+			{ title: 'Fuel Cycle Models', description: 'Blocks that plug into PathSim fuel-cycle diagrams alongside residence time models' }
+		],
+		installation: [
+			{ name: 'pip', command: 'pip install pathsim-fusion' }
+		],
+		quickstart: {
+			description: 'Measure a tritium pulse in a purge gas stream with an ionisation chamber.',
+			code: `from pathsim import Simulation, Connection
+from pathsim.blocks import Source, Constant, Scope
+from pathsim_fusion import IonisationChamber
+
+# purge gas with a tritium pulse, flowing through an ionisation chamber
+flux = Source(func=lambda t: 1e-3 * (1 + (2 < t < 6)))
+flow = Constant(0.1)
+chamber = IonisationChamber(detection_efficiency=0.9, detection_threshold=0.015)
+scope = Scope(labels=["flux out", "signal"])
+
+sim = Simulation(
+    [flux, flow, chamber, scope],
+    [
+        Connection(flux, chamber["flux_in"]),
+        Connection(flow, chamber["flow_rate"]),
+        Connection(chamber["flux_out"], scope[0]),
+        Connection(chamber["signal"], scope[1]),
+    ],
+)
+sim.run(10)
+scope.plot()`,
+			title: 'Example'
+		},
+		apiModules: [
+			{ name: 'pathsim_fusion.tritium', description: 'GLC, Bubbler4 and IonisationChamber blocks' }
+		],
+		pyodidePackages: [
+			{ pip: 'pathsim', import: 'pathsim', pre: true },
+			{ pip: 'pathsim-fusion', import: 'pathsim_fusion', pre: true }
+		]
 	}
 };
 
 // Ordered list for tabs/navigation
-export const packageOrder: PackageId[] = ['pathsim', 'fastsim', 'chem', 'batt', 'vehicle', 'flight', 'rf', 'fmi'];
+export const packageOrder: PackageId[] = ['pathsim', 'fastsim', 'chem', 'batt', 'vehicle', 'flight', 'rf', 'fmi', 'fusion'];
 
 // Sidebar navigation (auto-generated from package config)
 export interface SidebarItem {
